@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}物资列表 - 校园办公用品资产管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">
+        <i class="bi bi-box me-2"></i>物资档案
+    </h1>
+    <a href="{{ url_for('supply.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增物资
+    </a>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">物资分类</label>
+            <select name="category_id" class="form-select">
+                <option value="">全部分类</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">关键词</label>
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" name="keyword" class="form-control" placeholder="搜索物资名称、编码、规格..." value="{{ keyword }}">
+            </div>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-50 me-2">
+                <i class="bi bi-search me-1"></i>搜索
+            </button>
+            <a href="{{ url_for('supply.list') }}" class="btn btn-outline-secondary w-50">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>重置
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if supplies %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th width="60">#</th>
+                        <th>物资编码</th>
+                        <th>物资名称</th>
+                        <th>分类</th>
+                        <th>规格型号</th>
+                        <th>单位</th>
+                        <th>单价</th>
+                        <th>当前库存</th>
+                        <th>库存状态</th>
+                        <th width="180">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supply in supplies %}
+                    <tr>
+                        <td>{{ supply.id }}</td>
+                        <td>{{ supply.code }}</td>
+                        <td>
+                            <a href="{{ url_for('supply.view', supply_id=supply.id) }}" class="text-decoration-none">
+                                {{ supply.name }}
+                            </a>
+                        </td>
+                        <td>{{ supply.category.name if supply.category else '-' }}</td>
+                        <td>{{ supply.specification or '-' }}</td>
+                        <td>{{ supply.unit }}</td>
+                        <td>{{ supply.price|currency }}</td>
+                        <td>
+                            <span class="{% if supply.current_stock <= supply.min_stock %}text-danger fw-bold{% endif %}">
+                                {{ supply.current_stock }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if supply.current_stock <= supply.min_stock %}
+                            <span class="badge bg-danger">库存不足</span>
+                            {% elif supply.current_stock >= supply.max_stock %}
+                            <span class="badge bg-warning">库存积压</span>
+                            {% else %}
+                            <span class="badge bg-success">正常</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('supply.view', supply_id=supply.id) }}" class="btn btn-sm btn-outline-info" title="查看">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('supply.edit', supply_id=supply.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ url_for('supply.in_stock', supply_id=supply.id) }}" class="btn btn-sm btn-outline-success" title="入库">
+                                <i class="bi bi-plus-circle"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-box"></i>
+            <h5>暂无物资数据</h5>
+            <p class="text-muted">点击上方按钮添加第一个物资</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

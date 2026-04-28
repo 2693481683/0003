@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 校园办公用品资产管理系统{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <i class="bi bi-speedometer2 me-2"></i>仪表盘
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card blue d-flex align-items-center justify-content-between">
+            <div>
+                <div class="number">{{ total_supplies }}</div>
+                <div class="label">物资种类</div>
+            </div>
+            <div class="icon">
+                <i class="bi bi-box"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card yellow d-flex align-items-center justify-content-between">
+            <div>
+                <div class="number">{{ low_stock }}</div>
+                <div class="label">库存预警</div>
+            </div>
+            <div class="icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card green d-flex align-items-center justify-content-between">
+            <div>
+                <div class="number">{{ pending_requisitions }}</div>
+                <div class="label">待处理采购</div>
+            </div>
+            <div class="icon">
+                <i class="bi bi-cart-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card orange d-flex align-items-center justify-content-between">
+            <div>
+                <div class="number">{{ pending_approvals }}</div>
+                <div class="label">待审批事项</div>
+            </div>
+            <div class="icon">
+                <i class="bi bi-check-square"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cash-stack me-2"></i>年度预算使用情况
+            </div>
+            <div class="card-body">
+                {% if budget_info %}
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">年度预算</span>
+                        <span class="fw-bold">{{ budget_info.total|currency }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">已使用</span>
+                        <span class="fw-bold text-primary">{{ budget_info.used|currency }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">剩余预算</span>
+                        <span class="fw-bold text-success">{{ budget_info.remaining|currency }}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small text-muted">预算使用率</span>
+                        <span class="small fw-bold">{{ budget_info.percentage }}%</span>
+                    </div>
+                    <div class="budget-progress">
+                        <div class="budget-progress-bar 
+                            {% if budget_info.percentage >= 90 %}danger
+                            {% elif budget_info.percentage >= 70 %}warning
+                            {% else %}success
+                            {% endif %}" 
+                            style="width: {{ budget_info.percentage }}%;">
+                        </div>
+                    </div>
+                </div>
+                
+                {% if budget_info.percentage >= 90 %}
+                <div class="alert alert-danger mt-3">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>预算预警！</strong>预算使用率已超过90%，请注意控制支出。
+                </div>
+                {% elif budget_info.percentage >= 70 %}
+                <div class="alert alert-warning mt-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>预算提醒：</strong>预算使用率已超过70%，请注意合理使用预算。
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-cash-stack"></i>
+                    <h5>暂无预算信息</h5>
+                    <p class="text-muted">请联系管理员设置本部门年度预算</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell me-2"></i>最近消息</span>
+                <a href="{{ url_for('message.list') }}" class="small text-decoration-none">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_messages %}
+                <div class="list-group list-group-flush">
+                    {% for msg in recent_messages %}
+                    <a href="{{ url_for('message.view', message_id=msg.id) }}" class="list-group-item list-group-item-action {% if not msg.is_read %}bg-light{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                {% if not msg.is_read %}
+                                <span class="badge bg-primary rounded-pill me-2">新</span>
+                                {% endif %}
+                                {{ msg.title }}
+                            </h6>
+                            <small class="text-muted">{{ msg.created_at|datetime }}</small>
+                        </div>
+                        <p class="mb-1 text-muted small">{{ msg.content[:80] }}{% if msg.content|length > 80 %}...{% endif %}</p>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <h5>暂无消息</h5>
+                    <p class="text-muted">您的消息箱为空</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle me-2"></i>库存预警</span>
+                <a href="{{ url_for('supply.low_stock') }}" class="small text-decoration-none">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if low_stock > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>物资名称</th>
+                                <th>当前库存</th>
+                                <th>最低库存</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set low_supplies = [] %}
+                            {% for supply in low_supplies %}
+                            <tr>
+                                <td>{{ supply.name }}</td>
+                                <td><span class="text-danger fw-bold">{{ supply.current_stock }}</span></td>
+                                <td>{{ supply.min_stock }}</td>
+                                <td><span class="badge bg-danger">库存不足</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-check-circle text-success"></i>
+                    <h5 class="text-success">库存正常</h5>
+                    <p class="text-muted">所有物资库存充足</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-check me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('requisition.create') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-cart-plus d-block fs-3 mb-1"></i>
+                            <small>采购申报</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('inventory.usage_create') }}" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-box-arrow-up d-block fs-3 mb-1"></i>
+                            <small>领用登记</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('supply.create') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-plus-square d-block fs-3 mb-1"></i>
+                            <small>新增物资</small>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('stocktaking.create') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-list-check d-block fs-3 mb-1"></i>
+                            <small>库存盘点</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

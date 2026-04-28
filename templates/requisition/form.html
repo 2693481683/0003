@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}采购申报列表 - 校园办公用品资产管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">
+        <i class="bi bi-cart-check me-2"></i>采购申报
+    </h1>
+    <a href="{{ url_for('requisition.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新建采购申请
+    </a>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">状态</label>
+            <select name="status" class="form-select">
+                <option value="">全部状态</option>
+                <option value="pending" {% if status == 'pending' %}selected{% endif %}>待审批</option>
+                <option value="approved" {% if status == 'approved' %}selected{% endif %}>已通过</option>
+                <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>已驳回</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-50 me-2">
+                <i class="bi bi-search me-1"></i>搜索
+            </button>
+            <a href="{{ url_for('requisition.list') }}" class="btn btn-outline-secondary w-50">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>重置
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if requisitions %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th width="60">#</th>
+                        <th>申请单号</th>
+                        <th>申请标题</th>
+                        <th>申请部门</th>
+                        <th>申请人</th>
+                        <th>总金额</th>
+                        <th>优先级</th>
+                        <th>状态</th>
+                        <th>申请时间</th>
+                        <th width="120">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requisitions %}
+                    <tr>
+                        <td>{{ req.id }}</td>
+                        <td>PO{{ "%05d"|format(req.id) }}</td>
+                        <td>{{ req.title }}</td>
+                        <td>{{ req.department.name if req.department else '-' }}</td>
+                        <td>{{ req.creator.real_name if req.creator else '-' }}</td>
+                        <td class="fw-bold text-primary">{{ req.total_amount|currency }}</td>
+                        <td>
+                            {% if req.priority == 'high' %}
+                            <span class="badge bg-danger">高</span>
+                            {% elif req.priority == 'normal' %}
+                            <span class="badge bg-primary">普通</span>
+                            {% else %}
+                            <span class="badge bg-secondary">低</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if req.status == 'pending' %}
+                            <span class="badge bg-warning">待审批</span>
+                            {% elif req.status == 'approved' %}
+                            <span class="badge bg-success">已通过</span>
+                            {% elif req.status == 'rejected' %}
+                            <span class="badge bg-danger">已驳回</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ req.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ req.created_at|datetime }}</td>
+                        <td>
+                            <a href="{{ url_for('requisition.view', requisition_id=req.id) }}" class="btn btn-sm btn-outline-info" title="查看详情">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if req.status == 'pending' and req.creator_id == current_user.id %}
+                            <a href="{{ url_for('requisition.edit', requisition_id=req.id) }}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-cart-check"></i>
+            <h5>暂无采购申请</h5>
+            <p class="text-muted">点击上方按钮创建第一个采购申请</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

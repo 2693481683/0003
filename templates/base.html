@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}校园办公用品资产管理系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a3a6b 100%);
+            min-height: 100vh;
+            padding-top: 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .sidebar .nav-section-title {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 20px 5px;
+            font-weight: 600;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+        
+        .top-navbar {
+            background-color: #fff;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 10px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .page-content {
+            padding: 20px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card.blue {
+            background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+        }
+        
+        .stat-card.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .stat-card.orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.yellow {
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+        }
+        
+        .stat-card .icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .stat-card .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a3a6b;
+            border-color: #1a3a6b;
+        }
+        
+        .table th {
+            font-weight: 600;
+            color: #495057;
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .badge {
+            font-size: 0.85em;
+            padding: 6px 10px;
+            font-weight: 500;
+        }
+        
+        .navbar-brand {
+            color: #fff !important;
+            font-weight: 700;
+            font-size: 1.2rem;
+            padding: 0 20px;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .user-dropdown {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-dropdown .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #495057;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #dc3545;
+            color: #fff;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0;
+            margin-bottom: 15px;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+        }
+        
+        .alert {
+            border: none;
+            border-radius: 8px;
+        }
+        
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+        }
+        
+        .search-box input {
+            padding-left: 40px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #adb5bd;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        
+        .dropdown-item {
+            padding: 10px 15px;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .filter-card {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .budget-progress {
+            height: 20px;
+            border-radius: 10px;
+            background-color: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .budget-progress-bar {
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .budget-progress-bar.warning {
+            background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+        }
+        
+        .budget-progress-bar.danger {
+            background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .budget-progress-bar.success {
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="sidebar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <i class="bi bi-boxes me-2"></i>资产管理系统
+        </a>
+        
+        <nav class="nav flex-column">
+            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                <i class="bi bi-speedometer2"></i>仪表盘
+            </a>
+            
+            <div class="nav-section-title">采购管理</div>
+            <a class="nav-link {% if 'requisition' in request.endpoint %}active{% endif %}" href="{{ url_for('requisition.list') }}">
+                <i class="bi bi-cart-check"></i>采购申报
+            </a>
+            <a class="nav-link {% if 'approval' in request.endpoint %}active{% endif %}" href="{{ url_for('approval.pending') }}">
+                <i class="bi bi-check-square"></i>审批管理
+            </a>
+            
+            <div class="nav-section-title">库存管理</div>
+            <a class="nav-link {% if request.endpoint == 'supply.list' %}active{% endif %}" href="{{ url_for('supply.list') }}">
+                <i class="bi bi-box"></i>物资档案
+            </a>
+            <a class="nav-link {% if request.endpoint == 'inventory.in_records' %}active{% endif %}" href="{{ url_for('inventory.in_records') }}">
+                <i class="bi bi-arrow-down-square"></i>入库记录
+            </a>
+            <a class="nav-link {% if request.endpoint == 'inventory.usage_list' %}active{% endif %}" href="{{ url_for('inventory.usage_list') }}">
+                <i class="bi bi-arrow-up-square"></i>领用管理
+            </a>
+            <a class="nav-link {% if request.endpoint == 'inventory.transfer_list' %}active{% endif %}" href="{{ url_for('inventory.transfer_list') }}">
+                <i class="bi bi-arrow-left-right"></i>物资调拨
+            </a>
+            
+            <div class="nav-section-title">资产维护</div>
+            <a class="nav-link {% if request.endpoint == 'inventory.repair_list' %}active{% endif %}" href="{{ url_for('inventory.repair_list') }}">
+                <i class="bi bi-wrench"></i>维修管理
+            </a>
+            <a class="nav-link {% if request.endpoint == 'inventory.scapping_list' %}active{% endif %}" href="{{ url_for('inventory.scapping_list') }}">
+                <i class="bi bi-trash"></i>报废管理
+            </a>
+            <a class="nav-link {% if 'inspection' in request.endpoint %}active{% endif %}" href="{{ url_for('inspection.list') }}">
+                <i class="bi bi-clipboard-check"></i>巡检维护
+            </a>
+            
+            <div class="nav-section-title">盘点管理</div>
+            <a class="nav-link {% if 'stocktaking' in request.endpoint %}active{% endif %}" href="{{ url_for('stocktaking.list') }}">
+                <i class="bi bi-list-check"></i>库存盘点
+            </a>
+            
+            <div class="nav-section-title">预算管理</div>
+            <a class="nav-link {% if 'budget' in request.endpoint %}active{% endif %}" href="{{ url_for('budget.list') }}">
+                <i class="bi bi-cash-stack"></i>预算管理
+            </a>
+            
+            {% if current_user.role and current_user.role.name in ['系统管理员', '行政管理员'] %}
+            <div class="nav-section-title">系统管理</div>
+            <a class="nav-link {% if request.endpoint == 'auth.users' %}active{% endif %}" href="{{ url_for('auth.users') }}">
+                <i class="bi bi-people"></i>用户管理
+            </a>
+            <a class="nav-link {% if request.endpoint == 'auth.departments' %}active{% endif %}" href="{{ url_for('auth.departments') }}">
+                <i class="bi bi-building"></i>部门管理
+            </a>
+            <a class="nav-link {% if request.endpoint == 'supply.categories' %}active{% endif %}" href="{{ url_for('supply.categories') }}">
+                <i class="bi bi-tags"></i>分类管理
+            </a>
+            <a class="nav-link {% if request.endpoint == 'inspection.rules' %}active{% endif %}" href="{{ url_for('inspection.rules') }}">
+                <i class="bi bi-gear"></i>巡检规则
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    
+    <div class="main-content">
+        <nav class="top-navbar d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="me-4">
+                    <span class="text-muted small">{{ datetime.now().strftime('%Y年%m月%d日 %A') }}</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="dropdown me-3">
+                    <a href="#" class="btn btn-link position-relative text-muted" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell fs-5"></i>
+                        {% if unread_messages > 0 %}
+                        <span class="notification-badge">{{ unread_messages }}</span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown" style="width: 350px;">
+                        <li><h6 class="dropdown-header">消息通知</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center text-primary" href="{{ url_for('message.list') }}">查看全部消息</a></li>
+                    </ul>
+                </div>
+                
+                <div class="dropdown user-dropdown">
+                    <a href="#" class="dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="user-avatar">
+                            {{ current_user.real_name[0] if current_user.real_name else current_user.username[0] }}
+                        </div>
+                        <div>
+                            <div class="small text-muted">欢迎</div>
+                            <div>{{ current_user.real_name or current_user.username }}</div>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><h6 class="dropdown-header">用户中心</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person me-2"></i>个人资料</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}"><i class="bi bi-key me-2"></i>修改密码</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+    <div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        {% block login_content %}{% endblock %}
+    </div>
+    {% endif %}
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('[data-bs-toggle="tooltip"]').tooltip();
+            
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+        
+        function confirmDelete(message) {
+            return confirm(message || '确定要删除吗？此操作不可恢复。');
+        }
+        
+        function formatCurrency(value) {
+            return '¥' + parseFloat(value).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

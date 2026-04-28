@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - 校园办公用品资产管理系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title mb-0">
+        <i class="bi bi-people me-2"></i>用户管理
+    </h1>
+    <a href="{{ url_for('auth.user_create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增用户
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if users %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th width="50">#</th>
+                        <th>用户名</th>
+                        <th>真实姓名</th>
+                        <th>邮箱</th>
+                        <th>电话</th>
+                        <th>角色</th>
+                        <th>部门</th>
+                        <th>状态</th>
+                        <th width="150">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.real_name or '-' }}</td>
+                        <td>{{ user.email or '-' }}</td>
+                        <td>{{ user.phone or '-' }}</td>
+                        <td>
+                            {% if user.role %}
+                            <span class="badge bg-primary">{{ user.role.name }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">未分配</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.department.name if user.department else '-' }}</td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">正常</span>
+                            {% else %}
+                            <span class="badge bg-danger">禁用</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('auth.user_edit', user_id=user.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>编辑
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <h5>暂无用户数据</h5>
+            <p class="text-muted">点击上方按钮创建第一个用户</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
